@@ -7,9 +7,7 @@ SetWorkingDir %A_ScriptDir%
 #SingleInstance Force
 
 ;================================================
-; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
-;put this line near the top of your script: 
-FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir% 
+
 ;=============================================
 
 ; ---------------------------
