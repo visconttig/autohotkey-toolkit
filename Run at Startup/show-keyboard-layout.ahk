@@ -3,8 +3,15 @@
 #SingleInstance force
 SetBatchLines, -1
 
-global GuiIsOpen := true
-CreateGui()
+GroupAdd, programs, ahk_exe Code.exe
+GroupAdd, programs, ahk_exe idea64.exe
+
+
+; Change to auto-start the Gui 
+;   {{{
+global GuiIsOpen := false
+;CreateGui() 
+;   }}}
 
 ;================================================
 ; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
@@ -90,6 +97,9 @@ ToggleGui(){
     }
 }
 
+
+
 ; Hotkey to show or hide view:
+#IfWinNotActive ahk_group programs
 F8::ToggleGui()
 
