@@ -9,10 +9,10 @@ GroupAdd, programs, ahk_exe Hyper.exe
 GroupAdd, programs, ahk_exe Postman.exe
 GroupAdd, programs, ahk_exe Figma.exe
 GroupAdd, programs, ahk_exe Anki.exe
-GroupAdd, programs, ahk_exe Cold Turkey Blocker.exe
 GroupAdd, programs, ahk_exe Everything.exe
-;GroupAdd, programs, ahk_exe ApplicationFrameHost.exe ; Windows 'Settings' panel
-;GroupAdd, programs, ahk_exe Explorer.exe ; Windows 'Control Panel' & 'File Explorer'
+GroupAdd, programs, ahk_exe brave.exe
+; Bluestacks Android Emulator
+GroupAdd, programs, ahk_exe HD-Player.exe 
 
 ;================================================
 ; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
