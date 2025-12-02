@@ -5,7 +5,7 @@ GroupAdd, programs, ahk_exe chrome.exe
 GroupAdd, programs, ahk_exe Code.exe
 GroupAdd, programs, ahk_exe idea64.exe
 GroupAdd, programs, ahk_exe pycharm64.exe
-GroupAdd, programs, ahk_exe Hyper.exe
+; GroupAdd, programs, ahk_exe Hyper.exe
 GroupAdd, programs, ahk_exe Postman.exe
 GroupAdd, programs, ahk_exe Figma.exe
 GroupAdd, programs, ahk_exe Anki.exe
@@ -13,6 +13,10 @@ GroupAdd, programs, ahk_exe Everything.exe
 GroupAdd, programs, ahk_exe brave.exe
 ; Bluestacks Android Emulator
 GroupAdd, programs, ahk_exe HD-Player.exe 
+; Mumu Android Emulator instance
+GroupAdd, programs, ahk_exe MuMuNxDevice.exe
+; Xodo PDF reader
+GroupAdd, programs, ahk_exe ApplicationFrameHost.exe
 
 ;================================================
 ; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
