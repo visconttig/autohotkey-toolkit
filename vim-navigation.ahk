@@ -589,7 +589,22 @@ endVIM()
 LControl & RAlt::Alt
 
 ; Enter ZEN Mode on VScode or Intellij
-F3::Send ^kz 
+; F3::Send ^kz
+F3::
+SendInput ^k
+Sleep 100
+SendInput z
+return
+
+; Activate Live Capitons / subtitles
+; using Ctrl+Shift+L
+^+l::
+    IfWinExist, ahk_exe LiveCaptions.exe
+        WinClose
+    else
+        Send, #^{l}
+return
+
 
 ; Remap Mayus (Lock-key) to Backspace
 CapsLock::BackSpace
