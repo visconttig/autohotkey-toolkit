@@ -8,28 +8,31 @@ SetBatchLines, -1
 ; AutoHotkey v1
 ;
 ; PURPOSE
-;   Restore Windows master volume to TargetVolume whenever
-;   the default playback device changes.
+;   Maintain the Windows master volume according to the
+;   currently selected default playback device.
 ;
 ; BEHAVIOR
-;   1. Detect a change in the default playback device.
-;   2. Wait for Windows/audio device to settle.
-;   3. Set volume to TargetVolume.
-;   4. Verify the volume.
-;   5. Retry several times because some devices modify volume
-;      shortly AFTER connecting/disconnecting.
+;   1. Detect changes to the default playback device.
+;   2. Identify whether the active endpoint is the fallback
+;      Realtek device or another audio device.
+;   3. Select the appropriate target volume.
+;   4. Wait for Windows/audio device to settle.
+;   5. Apply the selected target volume.
+;   6. Verify the volume and retry if necessary.
+;   7. Protect the accepted volume against unexpected changes.
+;
+; VOLUME PROFILES
+;   External/connected device -> ConnectedTargetVolume
+;   Realtek fallback device   -> NoDeviceTargetVolume
 ;
 ; IMPORTANT
-;   There is NO volume-drop detection anymore.
-;   The only trigger is a playback-device change.
+;   Volume protection remains active between device changes.
+;   Device restoration temporarily suspends volume protection
+;   to avoid interference with intentional volume adjustments.
+;
+; DEPENDENCIES
+;   VA.ahk (Vista Audio library)
 ; ============================================================
-
-; CURRENT BEHAVIOR ADDENDUM
-;   The original device-change behavior above is preserved.
-;   An additional master-volume monitor now detects observed
-;   changes greater than MaxAcceptedVolumeStep and restores
-;   the last accepted volume. This applies to increases and
-;   decreases. See the volume-monitor sections below.
 
 #Include %A_ScriptDir%\VA.ahk
 
@@ -38,23 +41,57 @@ SetBatchLines, -1
 ; CONFIGURATION
 ; ============================================================
 
-; How often to check the current playback device.
+; ------------------------------------------------------------
+; VOLUME PROFILES
+; ------------------------------------------------------------
+
+; Target volume when an external/non-fallback audio device
+; becomes the default playback device.
+ConnectedTargetVolume := 80
+
+; Target volume when the Realtek fallback device becomes
+; the default playback device (no external device connected).
+NoDeviceTargetVolume := 0
+
+; Friendly-name fragment identifying the fallback device.
+;
+; Using a substring instead of an exact match allows Windows
+; to include additional text in the endpoint's friendly name.
+;
+; Example:
+;   Speakers (2- Realtek(R) Audio)
+;
+NoDeviceName := "2- Realtek(R) Audio"
+
+
+; ------------------------------------------------------------
+; DEVICE MONITORING
+; ------------------------------------------------------------
+
+; How often to check the current default playback device.
 CheckInterval := 500
 
-; Volume we want after every device change.
-TargetVolume := 80
-
-; Wait this long after a device change before forcing volume.
+; Wait this long after a device change before applying volume.
 ;
 ; This gives Windows time to finish connecting/disconnecting
-; and changing the audio endpoint.
+; and changing the active audio endpoint.
 DeviceSettleDelay := 1500
+
+
+; ------------------------------------------------------------
+; VOLUME RESTORATION
+; ------------------------------------------------------------
 
 ; How often to verify the volume after restoring it.
 RetryInterval := 500
 
 ; Maximum number of verification attempts.
 RetryCount := 4
+
+
+; ------------------------------------------------------------
+; VOLUME PROTECTION
+; ------------------------------------------------------------
 
 ; How often to check the Windows master volume.
 ; A shorter interval improves responsiveness but uses more polling.
@@ -72,6 +109,10 @@ MaxAcceptedVolumeStep := 5
 
 LogFile := A_ScriptDir "\VolumeGuard.log"
 
+; ------------------------------------------------------------
+; Current playback device
+; ------------------------------------------------------------
+
 CurrentDevice := VA_GetDevice("playback")
 
 if (CurrentDevice)
@@ -84,15 +125,24 @@ else
     LastDeviceName := ""
 }
 
+; ------------------------------------------------------------
+; Volume protection state
+; ------------------------------------------------------------
+
 ; Baseline volume accepted as legitimate.
 SoundGet, LastAcceptedVolume
 
 ; Guards against our own volume-restoration operations.
 VolumeGuardChangingVolume := false
 
-; Suspend volume monitoring while the original device-change
-; restoration and verification cycle is running.
+; Suspends volume monitoring while device restoration runs.
 DeviceRestoreInProgress := false
+
+; Target selected for the next device restoration.
+PendingTargetVolume := ConnectedTargetVolume
+
+; Target currently being applied and verified.
+RestoreTargetVolume := ConnectedTargetVolume
 
 
 ; ============================================================
@@ -125,15 +175,42 @@ if (Device)
 
     if (CurrentDeviceName != LastDeviceName)
     {
-        ToolTip, Audio device changed:`n%CurrentDeviceName%
+        ; ----------------------------------------------------
+        ; Select the appropriate volume profile.
+        ;
+        ; Realtek fallback = no external device connected.
+        ; Any other default endpoint = connected profile.
+        ; ----------------------------------------------------
+
+        if (InStr(CurrentDeviceName, NoDeviceName))
+        {
+            PendingTargetVolume := NoDeviceTargetVolume
+
+            ToolTip, Audio device changed:`n%CurrentDeviceName%`nProfile: NO DEVICE`nTarget: %PendingTargetVolume%`%
+        }
+        else
+        {
+            PendingTargetVolume := ConnectedTargetVolume
+
+            ToolTip, Audio device changed:`n%CurrentDeviceName%`nProfile: CONNECTED`nTarget: %PendingTargetVolume%`%
+        }
+
         SetTimer, RemoveToolTip, -3000
 
-        ; Suspend volume monitoring until the existing device
-        ; restoration and verification cycle has completed.
+        ; ----------------------------------------------------
+        ; Suspend volume monitoring until restoration finishes.
+        ; ----------------------------------------------------
+
         DeviceRestoreInProgress := true
 
+        ; Cancel any previous verification cycle.
+        ; A newer device change takes priority.
+        SetTimer, VerifyRestoredVolume, Off
+
         ; ----------------------------------------------------
-        ; Give Windows time to finish changing the endpoint.
+        ; Schedule a fresh restoration after Windows settles.
+        ;
+        ; A negative timer period executes the label once.
         ; ----------------------------------------------------
 
         SetTimer, RestoreAfterDeviceChange, % -DeviceSettleDelay
@@ -203,16 +280,24 @@ RestoreAfterDeviceChange:
 SetTimer, RestoreAfterDeviceChange, Off
 
 ; ------------------------------------------------------------
+; Capture the target selected when the device change occurred.
+;
+; This prevents the verification cycle from accidentally
+; using a different profile if another change is detected.
+; ------------------------------------------------------------
+
+RestoreTargetVolume := PendingTargetVolume
+
+; ------------------------------------------------------------
 ; First volume restoration.
 ; ------------------------------------------------------------
 
 VolumeGuardChangingVolume := true
-SoundSet, %TargetVolume%
+SoundSet, %RestoreTargetVolume%
 VolumeGuardChangingVolume := false
 
-; Preserve the original device-change policy: TargetVolume
-; becomes the accepted baseline after this intentional change.
-LastAcceptedVolume := TargetVolume
+; The selected target becomes the accepted baseline.
+LastAcceptedVolume := RestoreTargetVolume
 
 ; Start verification/retry cycle.
 RestoreAttempts := 1
@@ -232,19 +317,18 @@ SoundGet, VerifyVolume
 
 ; ------------------------------------------------------------
 ; If Windows/device changed the volume after our first
-; SoundSet, force it back to TargetVolume.
+; SoundSet, force it back to the selected target.
 ; ------------------------------------------------------------
 
-if (VerifyVolume != TargetVolume)
+if (VerifyVolume != RestoreTargetVolume)
 {
     VolumeGuardChangingVolume := true
-    SoundSet, %TargetVolume%
+    SoundSet, %RestoreTargetVolume%
     VolumeGuardChangingVolume := false
 }
 
-; Keep the accepted baseline aligned with the existing
-; device-change restoration target.
-LastAcceptedVolume := TargetVolume
+; Keep the accepted baseline aligned with the selected target.
+LastAcceptedVolume := RestoreTargetVolume
 
 RestoreAttempts++
 
