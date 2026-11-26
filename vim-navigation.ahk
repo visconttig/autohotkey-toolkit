@@ -20,6 +20,7 @@ lastCommand = {ShiftDown}{ShiftUp}
 
 
 ; Notification GUI {{{
+; Notificate for pressed numbers
 notify(text, time = 2000)
 {
     #IfWinExist VIM-Mode commands
@@ -28,67 +29,41 @@ notify(text, time = 2000)
     ; Set the flags for OSD
     Gui, 90:+AlwaysOnTop -Caption +ToolWindow +Disabled -SysMenu +Owner
     ; Add and set the OSD Text
-    Gui, 90:Font, s10 bold
-    Gui, 90:Add, Text, cAA0000, %text%
-    ; OSD Background Color (Black)
-    Gui, 90:Color, 000000
-    Gui, 90:Show,NoActivate xCenter yCenter, VIM-Mode commands
+    Gui, 90:Font, s14 bold
+    Gui, 90:Add, Text, 000000, %text%
+    ; OSD Background color (Black)
+    Gui, 90:Color, White 
+    Gui, 90:Show,NoActivate xCenter y275, VIM-Mode commands
     Sleep, %time%
     Gui, 90:Destroy
     return
 } ;}}}
 
-; HotKey to Initiate VI-mode with Double-tap of Esc {{{
-$Esc::
-    If (A_PriorHotKey = "$Esc" AND A_TimeSincePriorHotKey < 500)
-    {
+; HotKey to Initiate VI-mode with Double-tap of Ctrl {{{
+$Ctrl::
+    If (A_PriorHotKey = "$Ctrl" AND A_TimeSincePriorHotKey < 500)
+   {
         Gui, 99:+AlwaysOnTop -Caption +ToolWindow +Disabled -SysMenu +Owner
-        Gui, 99:Font, s15 bold
-        Gui, 99:Add, Text, cAA0000, VI-NORMAL
-        Gui, 99:Color, 000000
+        Gui, 99:Font, s8 bold
+        Gui, 99:Add, Text, 000000, Vi-Normal
+        ; Background color
+        Gui, 99:Color, White 
         Gui, 99:Show,NoActivate x25 y125, VIM-Mode Activated
     }
     Else
     {
-        SendInput {Esc}
+        SendInput {Ctrl}
     }
 Return ; }}}
 
-;--------------------------------------------------------------------------
-;  - Uses `~Ctrl::` so Ctrl always passes through natively
-;  - Only runs the “activate VI-mode” code when you double-tap Ctrl quickly
-;
-;–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
-; Double-tap Ctrl on KEY-UP, not key-down, so holds don’t repeat
-;–––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
-~Ctrl Up::
-    ; only trigger if the *previous* Up was also Ctrl Up
-    ; and happened under 500 ms ago, with no other modifiers
-    if (A_PriorHotkey = "~Ctrl Up"
-        && A_TimeSincePriorHotkey < 500
-        && !GetKeyState("Shift","P")
-        && !GetKeyState("Alt","P")
-        && !GetKeyState("LWin","P")
-        && !GetKeyState("RWin","P"))
-        {
-            Gui, 99:+AlwaysOnTop -Caption +ToolWindow +Disabled -SysMenu +Owner
-            Gui, 99:Font, s14 w800, Arial
-            Gui, 99:Add, Text, cff0005, VIM Mode
-            Gui, 99:Color, 000000
-            Gui, 99:Show,NoActivate x1625 y125, VIM-Mode Activated
-        }
-        Return
-        
-        
-        ; }}}
 
                 ShowMessage(msg) {
                     Gui, 44:Destroy  ; Destroy previous GUI (if any)
                     Gui, 44:+AlwaysOnTop +ToolWindow -SysMenu -Caption
-                    Gui, 44:Font, s14 Bolder, Segoe UI
-                    Gui, 44:Color, Black
-                    Gui, 44:Add, Text, cWhite, %msg%
-                    Gui, 44:Show, NoActivate, AutoSize xCenter y425
+                    Gui, 44:Font, s7 Bold, Georgia 
+                    Gui, 44:Color, White
+                    Gui, 44:Add, Text, 000000, %msg%
+                    Gui, 44:Show, NoActivate, AutoSize x725 y125
                     
                     HideMessage()
                     return
@@ -127,7 +102,7 @@ Return ; }}}
 
 
     ; ESC ends VIM-mode
-    ESC:: 
+    CTRL:: 
     {
         if (inputNumber != " ")
         {
@@ -140,21 +115,6 @@ Return ; }}}
             return
         }
     }
-
-        ; CTRL ends VIM-mode
-        CTRL:: 
-        {
-            if (inputNumber != " ")
-            {
-                resetInputNumber()
-                return
-            }
-            else
-            {
-                endVIM()
-                return
-            }
-        }
 
     ; i(nput) end VIM-mode
     ; if 'i' is enabled
