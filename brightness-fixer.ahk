@@ -19,7 +19,7 @@ GroupAdd, ExcludedPrograms, ahk_exe idea64.exe
 GroupAdd, ExcludedPrograms, ahk_exe pycharm64.exe
 
 ; Other applications
-;GroupAdd, ExcludedPrograms, ahk_exe Anki.exe
+GroupAdd, ExcludedPrograms, ahk_exe Anki.exe
 ;GroupAdd, ExcludedPrograms, ahk_exe Everything.exe
 ;GroupAdd, ExcludedPrograms, ahk_exe brave.exe
 
