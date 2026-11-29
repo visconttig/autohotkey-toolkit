@@ -6,3 +6,4 @@ ahk-launch-log.txt
 .env
 .env.local
 config/*.local.ini
+*apuntes*.md
