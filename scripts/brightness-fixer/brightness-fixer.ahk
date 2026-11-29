@@ -6,13 +6,6 @@
 ; The hotkeys below are disabled only while one of these programs is
 ; the active (focused) window. The script itself stays running.
 ;
-; To exclude another program, add a line using this format:
-; GroupAdd, ExcludedPrograms, ahk_exe ProgramName.exe
-;
-; To remove an exclusion temporarily, put a semicolon (;) at the start
-; of its line. Save this file and reload the script after any changes.
-; Use Window Spy (from the AutoHotkey tray menu) to find the ahk_exe name.
-
 ; Code editors and IDEs
 GroupAdd, ExcludedPrograms, ahk_exe Code.exe
 GroupAdd, ExcludedPrograms, ahk_exe idea64.exe
@@ -27,16 +20,9 @@ GroupAdd, ExcludedPrograms, ahk_exe Anki.exe
 GroupAdd, ExcludedPrograms, ahk_exe HD-Player.exe     ; BlueStacks
 GroupAdd, ExcludedPrograms, ahk_exe MuMuNxDevice.exe  ; MuMu
 
-; Optional exclusions (remove the leading semicolon to enable)
 ; GroupAdd, ExcludedPrograms, ahk_exe Hyper.exe
 ; GroupAdd, ExcludedPrograms, ahk_exe wnr.exe
 
-
-;================================================
-; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
-; ;put this line near the top of your script:
-; FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir%
-; ;=============================================
 
 ;================================================
 ; EXTERNAL MONITOR (DELL P2014H)

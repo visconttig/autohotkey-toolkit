@@ -2,17 +2,6 @@
 #SingleInstance Force
 SetTitleMatchMode, 2
 
-;================================================
-; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
-;put this line near the top of your script: 
-; FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir% 
-; ;=============================================
-
-; Target directory (dynamic version)
-; For Windows:
-; targetDir := A_UserName "\\OneDrive\\Desktop\\html-projects"
-; fullPath := "C:\\Users\\" . targetDir
-
 ; For Linux:
 fullPath := "/home/geronimo/html-projects"
 

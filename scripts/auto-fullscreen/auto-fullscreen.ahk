@@ -19,10 +19,6 @@ GroupAdd, programs, ahk_exe MuMuNxDevice.exe
 GroupAdd, programs, ahk_exe ApplicationFrameHost.exe
 ; GroupAdd, programs, ahk_exe wnr.exe
 
-;================================================
-; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
-;================================================
-; FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir%
 
 ;;; Note to myself: 
 ; Making everything go full-screen sounds like freedom, but ends in chaos. 

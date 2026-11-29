@@ -1,16 +1,11 @@
 #NoEnv
 #SingleInstance Force
-	#Persistent
+#Persistent
 #MaxHotkeysPerInterval 200
 #KeyHistory 0
 ListLines, Off
 SetBatchLines, -1
 
-;================================================
-; ; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
-; ;put this line near the top of your script:
-; FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir% 
-; ;=============================================
 
 ; Force a Settings reset
 Gui, Destroy
@@ -18,7 +13,7 @@ Gui, Destroy
 Suspend ; Start the script suspended
 
 ; this should be at the ***top*** level
-	;GroupAdd, programming_tools, ahk_exe Code.exe
+;GroupAdd, programming_tools, ahk_exe Code.exe
 GroupAdd, programming_tools, ahk_exe idea64.exe
 GroupAdd, programming_tools, ahk_pid 3220 ; vscode
 GroupAdd, programming_tools, ahk_pid 4784 ; vscode
