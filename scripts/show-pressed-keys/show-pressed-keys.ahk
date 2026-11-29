@@ -1,5 +1,5 @@
 #NoEnv
-#SingleInstance force
+#SingleInstance Force
 	#Persistent
 #MaxHotkeysPerInterval 200
 #KeyHistory 0
@@ -7,15 +7,15 @@ ListLines, Off
 SetBatchLines, -1
 
 ;================================================
-; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
-;put this line near the top of your script:
-FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir% 
-;=============================================
+; ; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
+; ;put this line near the top of your script:
+; FileCreateShortcut, %A_ScriptFullPath%, %A_Startup%\%A_ScriptName%.lnk, %A_ScriptDir% 
+; ;=============================================
 
 ; Force a Settings reset
 Gui, Destroy
 
-;Suspend ; Start the script suspended
+Suspend ; Start the script suspended
 
 ; this should be at the ***top*** level
 	;GroupAdd, programming_tools, ahk_exe Code.exe
@@ -23,7 +23,6 @@ GroupAdd, programming_tools, ahk_exe idea64.exe
 GroupAdd, programming_tools, ahk_pid 3220 ; vscode
 GroupAdd, programming_tools, ahk_pid 4784 ; vscode
 
-#IfWinNotActive ahk_group programming_tools
 
 
 global appVersion := "v2.53"
@@ -814,6 +813,7 @@ convert_Color(Color) { ; convert RGB <--> BGR
 
 
 ; ==================================================================
+;#IfWinNotActive ahk_group programming_tools
 F1::
 Suspend, Toggle
 return
