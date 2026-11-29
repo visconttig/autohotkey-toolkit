@@ -10,7 +10,9 @@ SendMode Input
 SetWorkingDir %A_ScriptDir%  
 
 #SingleInstance Force
-if not A_IsAdmin
+; UI Access can keep overlays above immersive fullscreen windows.
+; Preserve the existing admin fallback when UI Access is not active.
+if (!A_IsAdmin && !VimHasUIAccess())
     Run *RunAs "%A_ScriptFullPath%"
 
 Global IkeyActivatesInputMode := true
@@ -44,11 +46,15 @@ $Ctrl::
     If (A_PriorHotKey = "$Ctrl" AND A_TimeSincePriorHotKey < 500)
    {
         Gui, 99:+AlwaysOnTop -Caption +ToolWindow +Disabled -SysMenu +Owner
+        Gui, 99:+HwndVimFlagHwnd
         Gui, 99:Font, s8 bold
         Gui, 99:Add, Text, 000000, Vi-Normal
         ; Background color
         Gui, 99:Color, White 
         Gui, 99:Show,NoActivate x25 y125, VIM-Mode Activated
+        ; Raise the flag without activating it or moving/resizing it.
+        Gosub, KeepVimFlagOnTop
+        SetTimer, KeepVimFlagOnTop, 100, -1
     }
     Else
     {
@@ -490,6 +496,7 @@ resetGUI()
 }
 endVIM()
 {
+    SetTimer, KeepVimFlagOnTop, Off
     Gui, 99:Destroy
     resetInputNumber()
     return
@@ -541,9 +548,6 @@ endVIM()
 !^b::Send ^{Left}     ; Word backward
 
 
-; Run Everything search program
-^!e:: ; CTRL+ALT+E
-    Run, C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Everything.lnk
 
 ; Maps ALTgr to just ALT
 LControl & RAlt::Alt
@@ -613,5 +617,40 @@ $Backspace::
 Return
 #If
 
+
+
+
+; =============================================================
+; Persistent Vi-Normal flag: fullscreen z-order maintenance
+; =============================================================
+KeepVimFlagOnTop:
+    if (!VimFlagHwnd || !DllCall("User32\IsWindow", "Ptr", VimFlagHwnd, "Int"))
+    {
+        SetTimer, KeepVimFlagOnTop, Off
+        return
+    }
+    if DllCall("User32\IsWindowVisible", "Ptr", VimFlagHwnd, "Int")
+    {
+        ; HWND_TOPMOST = -1; SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER.
+        DllCall("User32\SetWindowPos", "Ptr", VimFlagHwnd, "Ptr", -1
+            , "Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", 0x0213, "Int")
+    }
+return
+
+; Check the actual process token, not the executable's filename.
+; TokenUIAccess = 26, TOKEN_QUERY = 0x0008.
+VimHasUIAccess()
+{
+    token := 0
+    if !DllCall("Advapi32\OpenProcessToken", "Ptr", DllCall("Kernel32\GetCurrentProcess", "Ptr")
+        , "UInt", 0x0008, "PtrP", token, "Int")
+        return false
+    uiAccess := 0
+    returnedSize := 0
+    ok := DllCall("Advapi32\GetTokenInformation", "Ptr", token, "Int", 26
+        , "UIntP", uiAccess, "UInt", 4, "UIntP", returnedSize, "Int")
+    DllCall("Kernel32\CloseHandle", "Ptr", token, "Int")
+    return (ok && uiAccess != 0)
+}
 
 
