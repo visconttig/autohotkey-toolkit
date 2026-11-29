@@ -17,7 +17,7 @@ GroupAdd, programs, ahk_exe HD-Player.exe
 GroupAdd, programs, ahk_exe MuMuNxDevice.exe
 ; Xodo PDF reader
 GroupAdd, programs, ahk_exe ApplicationFrameHost.exe
-GroupAdd, programs, ahk_exe wnr.exe
+; GroupAdd, programs, ahk_exe wnr.exe
 
 ;================================================
 ; COPY SCRIPT TO StartUp FOLDER FOR AUTORUNNING
