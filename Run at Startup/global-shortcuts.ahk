@@ -8,13 +8,6 @@ SendMode Input ; Recommended for new scripts due to its superior speed and relia
 ; =====================================================================
 ; The hotkeys below are disabled only while one of these programs is
 ; the active (focused) window. The script itself stays running.
-;
-; To exclude another program, add a line using this format:
-; GroupAdd, ExcludedPrograms, ahk_exe ProgramName.exe
-;
-; To remove an exclusion temporarily, put a semicolon (;) at the start
-; of its line. Save this file and reload the script after any changes.
-; Use Window Spy (from the AutoHotkey tray menu) to find the ahk_exe name.
 
 ; Code editors and IDEs
 GroupAdd, ExcludedPrograms, ahk_exe Code.exe
