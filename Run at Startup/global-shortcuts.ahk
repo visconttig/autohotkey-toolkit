@@ -29,6 +29,14 @@ GroupAdd, ExcludedPrograms, ahk_exe Everything.exe
 
 return ; End of startup setup.
 
+; Run Everything search program
+^+i::   ; CTRL+SHIFT+I
+    Run, C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Everything.lnk
+;  Explicit return needed for multi-line commands
+;  (otherwise Anki would launch every time ⚠️)
+return
+
+
 ; =====================================================================
 ; GLOBAL HOTKEYS (except in excluded programs)
 ; =====================================================================
@@ -36,10 +44,6 @@ return ; End of startup setup.
 ; block, before the closing #IfWinNotActive directive.
 #IfWinNotActive ahk_group ExcludedPrograms
 
-
-; Run Everything search program
-^+i::   ; CTRL+SHIFT+I
-    Run, C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Everything.lnk
 
 ; Launch Anki
 ^+a::Run "C:\Users\visco\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Anki.lnk"
