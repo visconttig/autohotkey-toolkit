@@ -43,16 +43,19 @@ return ; End of startup setup.
 ; block, before the closing #IfWinNotActive directive.
 #IfWinNotActive ahk_group ExcludedPrograms
 
-;^+i::Run "C:\Users\visco\MEGASync\_Ebooks\_Reference\IntelliJIDEA_Shortcuts.pdf"
-;^+o::Run "C:\Users\visco\MEGASync\_Ebooks\_Reference\Visual-Studio-Code-Shortcuts.pdf"
+
+; Run Everything search program
+^+i::   ; CTRL+SHIFT+I
+    Run, C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Everything.lnk
 
 ; Launch Anki
 ^+a::Run "C:\Users\visco\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Anki.lnk"
 ; Open Rae
 ^+r::Run https://dle.rae.es/
 
-; Launch Xodo PDF reader
-;^+x::Run "C:\Users\visco\OneDrive\Documentos\PDF Reader by Xodo - Shortcut.lnk"
+; Launch PDF reader
+^+o::Run "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Sioyek.lnk"
+
 
 ; End of the conditional block. Hotkeys added after this line are global.
 #IfWinNotActive
