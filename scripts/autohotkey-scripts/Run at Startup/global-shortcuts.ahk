@@ -20,7 +20,8 @@ GroupAdd, ExcludedPrograms, ahk_exe Everything.exe
 ;GroupAdd, ExcludedPrograms, ahk_exe brave.exe
 
 ; Android emulators
-;GroupAdd, ExcludedPrograms, ahk_exe HD-Player.exe     ; BlueStacks
+; Using CTRL+SHIFT+L for Live Captions in emulator ⚠️
+GroupAdd, ExcludedPrograms, ahk_exe HD-Player.exe     ; BlueStacks
 ;GroupAdd, ExcludedPrograms, ahk_exe MuMuNxDevice.exe  ; MuMu
 
 ; Optional exclusions (remove the leading semicolon to enable)
@@ -49,6 +50,8 @@ return
 ^+a::Run "C:\Users\visco\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Anki.lnk"
 ; Open Rae
 ^+r::Run https://dle.rae.es/
+; Launch Oxford Learner's Dictionary
+^+l::Run "https://www.oxfordlearnersdictionaries.com/"
 
 ; Launch PDF reader
 ^+o::Run "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Sioyek.lnk"
