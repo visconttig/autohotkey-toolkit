@@ -13,15 +13,6 @@ GroupAdd, ExcludedPrograms, ahk_exe pycharm64.exe
 
 ; Other applications
 GroupAdd, ExcludedPrograms, ahk_exe Anki.exe
-;GroupAdd, ExcludedPrograms, ahk_exe Everything.exe
-;GroupAdd, ExcludedPrograms, ahk_exe brave.exe
-
-; Android emulators
-GroupAdd, ExcludedPrograms, ahk_exe HD-Player.exe     ; BlueStacks
-GroupAdd, ExcludedPrograms, ahk_exe MuMuNxDevice.exe  ; MuMu
-
-; GroupAdd, ExcludedPrograms, ahk_exe Hyper.exe
-; GroupAdd, ExcludedPrograms, ahk_exe wnr.exe
 
 
 ;================================================
