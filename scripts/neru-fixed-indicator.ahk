@@ -28,14 +28,14 @@ if !FileExist(NeruExe)
 }
 
 BadgeAnchor := "bottom_left" ; bottom_left | bottom_right | top_left | top_right
-BadgeMonitor := 0            ; 0 = primary; otherwise AHK monitor number (1, 2, ...)
-BadgeWidth := 180            ; Pixels; badge uses unscaled screen coordinates.
+BadgeMonitor := 0 ; 0 = primary; otherwise AHK monitor number (1, 2, ...)
+BadgeWidth := 180 ; Pixels; badge uses unscaled screen coordinates.
 BadgeHeight := 32
 BadgeMargin := 14
 BadgeFont := "Consolas"
 BadgeFontSize := 11
-BadgeOpacity := 238          ; 0-255; layered window also permits click-through.
-ShowIdle := false            ; True to display IDLE even when Neru is not capturing keys.
+BadgeOpacity := 238 ; 0-255; layered window also permits click-through.
+ShowIdle := false ; True to display IDLE even when Neru is not capturing keys.
 ShowOffline := true
 
 ; Optional safety net: after a completed hint/grid click, move the pointer
@@ -43,8 +43,8 @@ ShowOffline := true
 ; Leave enabled for a fullscreen script that reacts to edge hover. This is not
 ; a global mouse hook: it does not interfere with ordinary movement or dragging.
 ParkAfterEdgeClick := true
-EdgeBand := 40               ; Pixels from top/bottom of the actual monitor.
-ParkDelay := 100             ; ms; gives native cursor restoration time to finish.
+EdgeBand := 50 ; Pixels from top/bottom of the actual monitor.
+ParkDelay := 100 ; ms; gives native cursor restoration time to finish.
 ; ============================================================================
 
 WatchProcess := 0, WatchPipe := 0, WatchBuffer := "", RetryAt := 0
