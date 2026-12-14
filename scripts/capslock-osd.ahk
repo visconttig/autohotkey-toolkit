@@ -12,28 +12,40 @@ PositionX := 3
 PositionY := 65
 
 ; Appearance and timing
-Size      := 56       ; icon size (logical pixels)
-FontSize  := 27       ; font size (points)
-FontName  := "Segoe UI"
+Size := 56 ; icon size (logical pixels)
+FontSize := 27 ; font size (points)
+FontName := "Segoe UI"
 Background := "25282E"
-OnColor    := "89C2FF"
-OffColor   := "B0B5BE"
-Alpha      := 235      ; opacity, 0-255
-CornerSize := 20      ; rounded corner diameter (logical pixels)
-EnableOverlay := true  ; false = polling-only diagnostic (no GUI created)
+OnColor := "89C2FF"
+OffColor := "B0B5BE"
+Alpha := 235 ; opacity, 0-255
+CornerSize := 20 ; rounded corner diameter (logical pixels)
+EnableOverlay := true ; false = polling-only diagnostic (no GUI created)
 PersistWhileOn := true ; keep the uppercase indicator visible while Caps Lock is ON
-AlertMs    := 800      ; visibility duration for OFF, and for ON when persistence is disabled
-PollMs     := 75       ; toggle-state polling interval
-OnGlyph    := "A"
-OffGlyph   := "a"
+ShowOnStartup := false ; true = show persistent ON indicator if Caps Lock is already ON at launch
+AlertMs := 800 ; visibility duration for OFF, and for ON when persistence is disabled
+PollMs := 75 ; toggle-state polling interval
+OnGlyph := "A"
+OffGlyph := "a"
 
 ; ===== Internal setup =====
-if (EnableOverlay) {
-    Scale  := A_ScreenDPI / 96
+CapsHwnd := 0
+PreviousState := GetKeyState("CapsLock", "T")
+CurrentState := PreviousState
+
+; No GUI is created at startup unless explicitly requested and Caps Lock is ON.
+if (EnableOverlay && ShowOnStartup && PersistWhileOn && CurrentState)
+    Gosub, ShowCapsOSD
+
+SetTimer, WatchCapsLock, %PollMs%
+return
+
+BuildCapsOSD:
+    Scale := A_ScreenDPI / 96
     Pixels := Round(Size * Scale)
     Radius := Round(CornerSize * Scale)
 
-    ; Build the overlay once, without showing or activating it.
+    ; Build the overlay on demand, without showing or activating it.
     ; Disabled window: cannot receive user keyboard or mouse input.
     ; EX styles: NOACTIVATE (0x08000000), LAYERED (0x80000),
     ; TRANSPARENT (0x20) for mouse click-through.
@@ -43,33 +55,24 @@ if (EnableOverlay) {
 
     ; ON state: uppercase, blue.
     Gui, CapsOSD:Font, s%FontSize% w600 c%OnColor%, %FontName%
-    Gui, CapsOSD:Add, Text, x0 y0 w%Size% h%Size% Center +0x200 vCapsOnGlyph, %OnGlyph%
+    Gui, CapsOSD:Add, Text, x0 y0 w%Size% h%Size% Center +0x200 vCapsOnGlyph Hidden, %OnGlyph%
 
     ; OFF state: lowercase, muted gray.
     Gui, CapsOSD:Font, s%FontSize% w600 c%OffColor%, %FontName%
     Gui, CapsOSD:Add, Text, x0 y0 w%Size% h%Size% Center +0x200 vCapsOffGlyph Hidden, %OffGlyph%
 
-    Gui, CapsOSD:Show, Hide NA w%Size% h%Size%
+    ; Size the window without showing it: NOZORDER | NOACTIVATE | HIDEWINDOW | NOMOVE.
+    DllCall("User32\SetWindowPos", "Ptr", CapsHwnd, "Ptr", 0
+        , "Int", 0, "Int", 0, "Int", Pixels, "Int", Pixels, "UInt", 0x96)
 
     ; Round the corners. Windows owns the region after success.
     Rgn := DllCall("CreateRoundRectRgn", "Int", 0, "Int", 0
         , "Int", Pixels, "Int", Pixels, "Int", Radius, "Int", Radius, "Ptr")
-    if (Rgn && !DllCall("SetWindowRgn", "Ptr", CapsHwnd, "Ptr", Rgn, "Int", 1))
+    if (Rgn && !DllCall("SetWindowRgn", "Ptr", CapsHwnd, "Ptr", Rgn, "Int", 0))
         DllCall("DeleteObject", "Ptr", Rgn)
     DllCall("SetLayeredWindowAttributes", "Ptr", CapsHwnd, "UInt", 0
         , "UChar", Alpha, "UInt", 2)
 
-}
-
-; Observe the toggle state, not the physical key.
-PreviousState := GetKeyState("CapsLock", "T")
-CurrentState := PreviousState
-
-; Show immediately at startup only if persistence is enabled and Caps Lock is ON.
-if (EnableOverlay && PersistWhileOn && CurrentState)
-    Gosub, ShowCapsOSD
-
-SetTimer, WatchCapsLock, %PollMs%
 return
 
 WatchCapsLock:
@@ -83,6 +86,9 @@ WatchCapsLock:
 return
 
 ShowCapsOSD:
+    if (!CapsHwnd)
+        Gosub, BuildCapsOSD
+
     ; Cancel any pending hide from the previous state.
     SetTimer, HideCapsOSD, Off
 
@@ -103,9 +109,9 @@ ShowCapsOSD:
     X := Max(ScreenLeft, Min(X, ScreenRight - Pixels))
     Y := Max(ScreenTop, Min(Y, ScreenBottom - Pixels))
 
-    ; HWND_TOPMOST; NOSIZE | NOACTIVATE | SHOWWINDOW.
+    ; HWND_TOPMOST; NOACTIVATE | SHOWWINDOW. Explicitly size on every show.
     DllCall("User32\SetWindowPos", "Ptr", CapsHwnd, "Ptr", -1
-        , "Int", X, "Int", Y, "Int", 0, "Int", 0, "UInt", 0x51)
+        , "Int", X, "Int", Y, "Int", Pixels, "Int", Pixels, "UInt", 0x50)
 
     ; ON stays visible when persistence is enabled.
     ; OFF always gets its normal temporary alert.
@@ -115,7 +121,7 @@ return
 
 HideCapsOSD:
     Critical
-    if (PersistWhileOn && PreviousState)
+    if (!CapsHwnd || (PersistWhileOn && PreviousState))
         return
     ; NOSIZE | NOMOVE | NOZORDER | NOACTIVATE | HIDEWINDOW.
     DllCall("User32\SetWindowPos", "Ptr", CapsHwnd, "Ptr", 0
