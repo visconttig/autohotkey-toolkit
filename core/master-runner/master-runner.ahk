@@ -47,6 +47,11 @@ excludeSubDirs := ["legacy", "reference", "testing", "utilities", "---safe boot 
 enableLogging := true
 logFile := A_ScriptDir "\ahk-launch-log.txt"
 
+; === SHARED TRAY ICON MODULE ===
+SplitPath, A_ScriptDir,, trayIconCoreDir
+trayIconModule := trayIconCoreDir . "\tray-icons\auto-tray-icon.ahk"
+trayIconEnabled := FileExist(trayIconModule) && RegExMatch(A_AhkVersion, "^1\.1\.(\d+)", trayIconVersion) && (trayIconVersion1 >= 34)
+
 ; === WAIT FOR SYSTEM TO STABILIZE ===
 Sleep, 3000
 
@@ -57,10 +62,18 @@ Log(msg) {
         FileAppend, %msg%`n, %logFile%
 }
 
+; If tray icon injection is unavailable, keep the original launch behavior.
+if (!trayIconEnabled)
+    Log("Tray icons unavailable: module missing or AutoHotkey v1.1.34+ required. Using original launch behavior.")
+
 ; === RECURSIVELY LAUNCH AHK FILES ===
 Loop, Files, %targetFolder%\*.ahk, R
 {
     fullPath := A_LoopFileFullPath
+
+    ; The shared tray icon module is a library, not a standalone script.
+    if (fullPath = trayIconModule)
+        continue
     relPath := SubStr(fullPath, StrLen(targetFolder) + 2) ; Relative path inside target folder
     
     ; Convert the relative path to lowercase for case-insensitive comparison
@@ -94,8 +107,13 @@ Loop, Files, %targetFolder%\*.ahk, R
     }
 
     ; === RUN THE SCRIPT ===
-    Run, %fullPath%
+    if (trayIconEnabled)
+        Run, "%A_AhkPath%" /include "%trayIconModule%" "%fullPath%"
+    else
+        Run, %fullPath%
     Log("Launched: " . fullPath)
 }
 
 TrayTip, AHK Launcher, Scripts launched from:`n%targetFolder%, 4
+
+
