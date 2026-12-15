@@ -1,0 +1,3 @@
+# Machine-local runtime files
+/neru-startup-ninja*.log
+/neru-task-backup.xml
